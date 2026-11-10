@@ -6,8 +6,6 @@ import { isAndroidNewProduct, isAndroidUsedProduct, isIPhoneNewProduct, isIPhone
 const LOCAL_STOCK_KEY = 'mstore_stock_records_v2';
 const LOCAL_HISTORY_KEY = 'mstore_stock_history_v1';
 
-const STORES = ['store001', 'store002', 'store003', 'store004'];
-
 export function calculateStockStatus(stock: number): StockStatus {
   if (stock <= 0) return 'Out of Stock';
   if (stock >= 1 && stock <= 5) return 'Low Stock';

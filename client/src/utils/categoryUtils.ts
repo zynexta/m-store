@@ -173,6 +173,13 @@ export const getAndroidBrandName = (p: Product): string => {
     }
   }
 
+  // 3. Check category field
+  for (const item of brandKeywords) {
+    if (item.pattern.test(cat)) {
+      return item.name;
+    }
+  }
+
   // 3. If model exists and isn't a default string like 'Accessory' or generic titan, use model
   if (model && !model.toLowerCase().includes('iphone') && !model.toLowerCase().includes('accessory') && !model.toLowerCase().includes('titanium')) {
     return model.charAt(0).toUpperCase() + model.slice(1);

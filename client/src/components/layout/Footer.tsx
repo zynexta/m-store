@@ -362,22 +362,24 @@ export const Footer: React.FC = () => {
                     )}
                   </li>
                   <li className="flex items-center gap-2.5 p-1 rounded-lg">
-                    <div className="w-7 h-7 rounded-full bg-white border border-zinc-200 flex items-center justify-center shrink-0 text-zinc-800">
-                      <Mail className="w-3.5 h-3.5" />
-                    </div>
-                    <span className="font-semibold truncate">admin@mstore.in</span>
+                    <a href={`mailto:${settings.email || 'admin@mstore.in'}`} className="flex items-center gap-2.5 hover:text-zinc-950 transition-colors">
+                      <div className="w-7 h-7 rounded-full bg-white border border-zinc-200 flex items-center justify-center shrink-0 text-zinc-800">
+                        <Mail className="w-3.5 h-3.5" />
+                      </div>
+                      <span className="font-semibold truncate">{settings.email || 'admin@mstore.in'}</span>
+                    </a>
                   </li>
                   <li className="flex items-center gap-2.5 p-1 rounded-lg">
                     <div className="w-7 h-7 rounded-full bg-white border border-zinc-200 flex items-center justify-center shrink-0 text-zinc-800">
                       <MapPin className="w-3.5 h-3.5" />
                     </div>
-                    <span className="font-semibold">Kootanad, Palakkad</span>
+                    <span className="font-semibold">{settings.address || 'Kootanad, Palakkad'}</span>
                   </li>
                   <li className="flex items-center gap-2.5 p-1 rounded-lg">
                     <div className="w-7 h-7 rounded-full bg-white border border-zinc-200 flex items-center justify-center shrink-0 text-zinc-800">
                       <Clock className="w-3.5 h-3.5" />
                     </div>
-                    <span className="font-semibold text-[11px]">10AM - 9PM (Daily)</span>
+                    <span className="font-semibold text-[11px]">{settings.workingHours || '10AM - 9PM (Daily)'}</span>
                   </li>
                 </ul>
               </div>

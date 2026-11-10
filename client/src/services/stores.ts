@@ -2,7 +2,6 @@ import type { Store } from '../types/store';
 import { fetchFromAPI } from './apiClient';
 
 const LOCAL_STORAGE_KEY = 'mstore_stores_db_v3';
-const LEGACY_STORE_IDS = new Set(['store-1', 'store-2', 'store-3', 'store-4', 'store-5']);
 
 export const INITIAL_STORES: Store[] = [
   {

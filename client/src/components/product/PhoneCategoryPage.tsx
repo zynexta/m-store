@@ -10,7 +10,7 @@ import { ShieldCheck, SlidersHorizontal, MapPin } from 'lucide-react';
 import type { Product } from '../../types/product';
 import { SEO } from '../common/SEO';
 import { generateBreadcrumbSchema } from '../../utils/seo';
-import { isNonIPhoneDevice, isIPhoneNewProduct, isIPhoneUsedProduct, isAndroidProduct, isAndroidNewProduct, isAndroidUsedProduct, getAndroidBrandName } from '../../utils/categoryUtils';
+import { isNonIPhoneDevice, isIPhoneProduct, isIPhoneNewProduct, isIPhoneUsedProduct, isAndroidProduct, isAndroidNewProduct, isAndroidUsedProduct, getAndroidBrandName } from '../../utils/categoryUtils';
 
 
 interface PhoneCategoryPageProps {
@@ -206,7 +206,7 @@ export const PhoneCategoryPage: React.FC<PhoneCategoryPageProps> = ({ categoryTy
 
       return true;
     });
-  }, [products, categoryType, selectedModelSlug, selectedStorage, selectedColor, selectedConditionFilter, activeStoreId, disabledSegmentSlugs]);
+  }, [products, categoryType, targetCategorySlug, selectedModelSlug, selectedStorage, selectedColor, selectedConditionFilter, activeStoreId, disabledSegmentSlugs]);
 
   // Sorted Products by Price / Featured
   const sortedProducts = useMemo(() => {

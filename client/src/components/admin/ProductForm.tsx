@@ -11,7 +11,7 @@ import { useStore } from '../../context/StoreContext';
 import { Button } from '../common/Button';
 import { CustomSelect } from '../common/CustomSelect';
 import { uploadImageToCloudinary } from '../../services/cloudinary';
-import { Upload, X, Gift, Trash2, Check, Plus, ChevronDown, AlertCircle, Star, Layers, Image as ImageIcon, RefreshCw } from 'lucide-react';
+import { Upload, Gift, Trash2, Check, Plus, ChevronDown, AlertCircle, Star, Layers, Image as ImageIcon, RefreshCw } from 'lucide-react';
 import { isIPhoneProduct, isAndroidProduct, getAndroidBrandName } from '../../utils/categoryUtils';
 
 const POPULAR_COLORS = [

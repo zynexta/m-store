@@ -18,6 +18,8 @@ import { ProductDetailsPage } from './pages/ProductDetails';
 import { AboutPage } from './pages/About';
 import { ContactPage } from './pages/Contact';
 import { StoresPage } from './pages/Stores';
+import { PrivacyPage } from './pages/Privacy';
+import { TermsPage } from './pages/Terms';
 import { NotFoundPage } from './pages/NotFound';
 import { SEO } from './components/common/SEO';
 
@@ -103,6 +105,9 @@ export function App() {
                 <Route path="/about" element={<AboutPage />} />
                 <Route path="/contact" element={<ContactPage />} />
                 <Route path="/stores" element={<StoresPage />} />
+                <Route path="/privacy" element={<PrivacyPage />} />
+                <Route path="/terms" element={<TermsPage />} />
+                <Route path="/support" element={<Navigate to="/contact" replace />} />
 
                 {/* Redirect old /admin routes to customer homepage without exposing portal */}
                 <Route path="/admin" element={<Navigate to="/" replace />} />

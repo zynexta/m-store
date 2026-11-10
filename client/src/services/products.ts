@@ -193,7 +193,9 @@ export const ProductService = {
           );
         saveProductsToStorage(cleanRemote);
       }
-    } catch (e) {}
+    } catch {
+      // ignore
+    }
 
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new Event('mstore_products_updated'));

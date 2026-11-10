@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { BRAND_CONFIG } from '../../services/config';
 import { getGeneralWhatsAppLink } from '../../utils/whatsapp';
 import { useSettings } from '../../context/SettingsContext';
 import { Button } from '../../components/common/Button';
