@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Heart, ArrowRight, ChevronLeft, ChevronRight, Headphones } from 'lucide-react';
 import type { Product } from '../../types/product';
 import { formatCurrency } from '../../utils/formatters';
 import { getWhatsAppProductLink } from '../../utils/whatsapp';
@@ -21,89 +21,9 @@ interface AccessoryItem {
   product: Product;
 }
 
-
-
-const FALLBACK_ACCESSORY_PRODUCTS: Product[] = [
-  {
-    id: 'acc_airpods_pro_2',
-    name: 'AirPods Pro (2nd Gen)',
-    model: 'AirPods Pro',
-    category: 'accessory',
-    price: 18900,
-    originalPrice: 24900,
-    storage: 'N/A',
-    condition: 'Brand New',
-    color: 'White',
-    available: true,
-    storeId: 'ALL',
-    images: ['/images/cat-accessories.png'],
-    description: 'USB-C • Active Noise Cancellation & Spatial Audio',
-  },
-  {
-    id: 'acc_apple_20w_charger',
-    name: 'Apple 20W USB-C Adapter',
-    model: '20W Adapter',
-    category: 'accessory',
-    price: 1890,
-    originalPrice: 2190,
-    storage: 'N/A',
-    condition: 'Brand New',
-    color: 'White',
-    available: true,
-    storeId: 'ALL',
-    images: ['/images/cat-accessories.png'],
-    description: 'Official Fast Charging Power Adapter for iPhone',
-  },
-  {
-    id: 'acc_magsafe_charger',
-    name: 'Apple MagSafe Charger',
-    model: 'MagSafe',
-    category: 'accessory',
-    price: 3890,
-    originalPrice: 4500,
-    storage: 'N/A',
-    condition: 'Brand New',
-    color: 'Silver',
-    available: true,
-    storeId: 'ALL',
-    images: ['/images/cat-accessories.png'],
-    description: '15W Fast Wireless Charging Disk with MagSafe Magnet Alignment',
-  },
-  {
-    id: 'acc_apple_silicone_case',
-    name: 'iPhone MagSafe Silicone Case',
-    model: 'Silicone Case',
-    category: 'accessory',
-    price: 2490,
-    originalPrice: 4900,
-    storage: 'N/A',
-    condition: 'Brand New',
-    color: 'Midnight Black',
-    available: true,
-    storeId: 'ALL',
-    images: ['/images/cat-accessories.png'],
-    description: 'Original Apple Soft-touch Silky Finish with MagSafe Support',
-  },
-  {
-    id: 'acc_apple_watch_s9',
-    name: 'Apple Watch Series 9',
-    model: 'Series 9',
-    category: 'accessory',
-    price: 34900,
-    originalPrice: 44900,
-    storage: 'N/A',
-    condition: 'Brand New',
-    color: 'Midnight Aluminum',
-    available: true,
-    storeId: 'ALL',
-    images: ['/images/cat-accessories.png'],
-    description: 'GPS 45mm • S9 Chip • Double Tap Gesture Control',
-  },
-];
-
 export const AccessoriesSection: React.FC = () => {
   const { products, loading } = useProducts();
-  const { activeStoreId } = useStore();
+  const { activeStoreId, activeStore } = useStore();
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { ref, isVisible } = useScrollReveal<HTMLElement>({ threshold: 0.01, rootMargin: '300px 0px 300px 0px' });
   const [showRightArrow, setShowRightArrow] = React.useState(true);
@@ -138,10 +58,8 @@ export const AccessoriesSection: React.FC = () => {
   const nonFeatured = storeFiltered.filter((p) => !p.featured);
   const targetAccessories = [...featured, ...nonFeatured];
 
-  // Fallback chain: Store-filtered -> All DB Accessories -> Curated Essential Fallbacks
-  const finalAccessories = targetAccessories.length > 0
-    ? targetAccessories
-    : (realAccessories.length > 0 ? realAccessories : FALLBACK_ACCESSORY_PRODUCTS);
+  // Only real database accessories - no fake hardcoded mock fallbacks
+  const finalAccessories = targetAccessories;
 
   const displayAccessories: AccessoryItem[] = finalAccessories.slice(0, 5).map((p) => ({
     id: p.id,
@@ -219,7 +137,7 @@ export const AccessoriesSection: React.FC = () => {
 
           <div className="flex items-center justify-between sm:justify-end gap-2.5 w-full sm:w-auto shrink-0 pt-1 sm:pt-0">
             {/* Animated Scroll Indicator Pill */}
-            {showRightArrow && (
+            {displayAccessories.length > 2 && showRightArrow && (
               <button
                 type="button"
                 onClick={() => handleScroll('right')}
@@ -230,26 +148,28 @@ export const AccessoriesSection: React.FC = () => {
                 <ArrowRight className="w-3.5 h-3.5 animate-bounce-x" />
               </button>
             )}
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => handleScroll('left')}
-                className="w-8 h-8 rounded-lg bg-white border border-zinc-200/90 hover:border-zinc-400 text-zinc-700 hover:text-zinc-950 flex items-center justify-center transition-all shadow-xs active:scale-95 cursor-pointer"
-                aria-label="Scroll left"
-                title="Previous accessories"
-              >
-                <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
-              </button>
-              <button
-                type="button"
-                onClick={() => handleScroll('right')}
-                className="w-8 h-8 rounded-lg bg-white border border-zinc-200/90 hover:border-zinc-400 text-zinc-700 hover:text-zinc-950 flex items-center justify-center transition-all shadow-xs active:scale-95 cursor-pointer"
-                aria-label="Scroll right"
-                title="Next accessories"
-              >
-                <ChevronRight className="w-4 h-4 stroke-[2.5]" />
-              </button>
-            </div>
+            {displayAccessories.length > 2 && (
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleScroll('left')}
+                  className="w-8 h-8 rounded-lg bg-white border border-zinc-200/90 hover:border-zinc-400 text-zinc-700 hover:text-zinc-950 flex items-center justify-center transition-all shadow-xs active:scale-95 cursor-pointer"
+                  aria-label="Scroll left"
+                  title="Previous accessories"
+                >
+                  <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleScroll('right')}
+                  className="w-8 h-8 rounded-lg bg-white border border-zinc-200/90 hover:border-zinc-400 text-zinc-700 hover:text-zinc-950 flex items-center justify-center transition-all shadow-xs active:scale-95 cursor-pointer"
+                  aria-label="Scroll right"
+                  title="Next accessories"
+                >
+                  <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+                </button>
+              </div>
+            )}
 
             <Link
               to="/accessories"
@@ -261,8 +181,21 @@ export const AccessoriesSection: React.FC = () => {
           </div>
         </div>
 
-        {/* 2-Card Mobile Carousel / 5-Column Desktop Grid */}
-        <div ref={scrollContainerRef} className="flex lg:grid lg:grid-cols-5 gap-3 sm:gap-4 lg:gap-5 overflow-x-auto scrollbar-none [ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory scroll-smooth pb-2 pt-1">
+        {/* Empty state or 2-Card Mobile Carousel / 5-Column Desktop Grid */}
+        {displayAccessories.length === 0 ? (
+          <div className="py-16 text-center bg-white border border-zinc-200/80 rounded-2xl space-y-3 p-8 apple-reveal-item">
+            <Headphones className="w-12 h-12 mx-auto text-zinc-400" />
+            <h3 className="text-lg font-bold text-zinc-900">
+              {activeStore ? `No accessories available in ${activeStore.name}` : 'No accessories found'}
+            </h3>
+            <p className="text-sm text-zinc-500 max-w-md mx-auto">
+              {activeStore
+                ? 'This showroom currently has no accessories in stock. Try selecting "All Stores" in the header.'
+                : 'Try adjusting your store selection or check back soon for new arrivals.'}
+            </p>
+          </div>
+        ) : (
+          <div ref={scrollContainerRef} className="flex lg:grid lg:grid-cols-5 gap-3 sm:gap-4 lg:gap-5 overflow-x-auto scrollbar-none [ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory scroll-smooth pb-2 pt-1">
           {displayAccessories.map((item, idx) => {
             const isLiked = isInWishlist(item.id);
             return (
@@ -369,6 +302,7 @@ export const AccessoriesSection: React.FC = () => {
             );
           })}
         </div>
+      )}
 
       </div>
     </section>
