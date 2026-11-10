@@ -55,8 +55,9 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
   }
 
   if (mobileHorizontalScroll) {
-    const row1 = products.filter((_, idx) => idx % 2 === 0);
-    const row2 = products.filter((_, idx) => idx % 2 === 1);
+    // Fill row 1 first in pairs of 2 so 2 products sit side-by-side in row 1 instead of stacking vertically
+    const row1 = products.filter((_, idx) => Math.floor(idx / 2) % 2 === 0);
+    const row2 = products.filter((_, idx) => Math.floor(idx / 2) % 2 === 1);
 
     return (
       <div className="w-full">

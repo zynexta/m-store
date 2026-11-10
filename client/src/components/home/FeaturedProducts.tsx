@@ -23,7 +23,7 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({ products, lo
   const checkScroll = () => {
     if (!scrollContainerRef.current) return;
     const { scrollLeft, scrollWidth, clientWidth } = scrollContainerRef.current;
-    setShowRightArrow(scrollWidth > clientWidth + 5 && scrollLeft < scrollWidth - clientWidth - 10);
+    setShowRightArrow(filtered.length > 2 && scrollWidth > clientWidth + 5 && scrollLeft < scrollWidth - clientWidth - 10);
   };
 
   const handleScroll = (direction: 'left' | 'right') => {
@@ -159,27 +159,29 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({ products, lo
               </button>
             )}
 
-            {/* Scroll Control Arrows (< >) */}
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => handleScroll('left')}
-                className="w-8 h-8 rounded-lg bg-white border border-zinc-200/90 hover:border-zinc-400 text-zinc-700 hover:text-zinc-950 flex items-center justify-center transition-all shadow-xs active:scale-95 cursor-pointer"
-                aria-label="Scroll left"
-                title="Previous products"
-              >
-                <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
-              </button>
-              <button
-                type="button"
-                onClick={() => handleScroll('right')}
-                className="w-8 h-8 rounded-lg bg-white border border-zinc-200/90 hover:border-zinc-400 text-zinc-700 hover:text-zinc-950 flex items-center justify-center transition-all shadow-xs active:scale-95 cursor-pointer"
-                aria-label="Scroll right"
-                title="Next products"
-              >
-                <ChevronRight className="w-4 h-4 stroke-[2.5]" />
-              </button>
-            </div>
+            {/* Scroll Control Arrows (< >) - Only shown if more than 2 products exist to scroll */}
+            {filtered.length > 2 && (
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleScroll('left')}
+                  className="w-8 h-8 rounded-lg bg-white border border-zinc-200/90 hover:border-zinc-400 text-zinc-700 hover:text-zinc-950 flex items-center justify-center transition-all shadow-xs active:scale-95 cursor-pointer"
+                  aria-label="Scroll left"
+                  title="Previous products"
+                >
+                  <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleScroll('right')}
+                  className="w-8 h-8 rounded-lg bg-white border border-zinc-200/90 hover:border-zinc-400 text-zinc-700 hover:text-zinc-950 flex items-center justify-center transition-all shadow-xs active:scale-95 cursor-pointer"
+                  aria-label="Scroll right"
+                  title="Next products"
+                >
+                  <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+                </button>
+              </div>
+            )}
 
             {/* View All Link */}
             <Link
