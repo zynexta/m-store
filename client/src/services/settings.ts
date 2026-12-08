@@ -1,8 +1,8 @@
 import type { StoreSettings } from '../types/settings';
 import { BRAND_CONFIG } from './config';
+import { fetchFromAPI } from './apiClient';
 
 const STORAGE_KEY = 'mstore_settings_v1';
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 export const DEFAULT_SETTINGS: StoreSettings = {
   whatsappNumber: '',
@@ -27,16 +27,11 @@ export const SettingsService = {
   },
 
   async getSettings(): Promise<StoreSettings> {
-    try {
-      const res = await fetch(`${API_URL}/settings`);
-      if (res.ok) {
-        const data = await res.json();
-        const merged = { ...DEFAULT_SETTINGS, ...data };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-        return merged;
-      }
-    } catch (err) {
-      console.warn('API unavailable for settings, using local fallback:', err);
+    const data = await fetchFromAPI<StoreSettings>('/settings');
+    if (data) {
+      const merged = { ...DEFAULT_SETTINGS, ...data };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+      return merged;
     }
     return this.getSettingsSync();
   },
@@ -50,20 +45,15 @@ export const SettingsService = {
       window.dispatchEvent(new CustomEvent('mstore_settings_updated', { detail: updated }));
     }
 
-    try {
-      const res = await fetch(`${API_URL}/settings`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(updated),
-      });
-      if (res.ok) {
-        const savedData = await res.json();
-        const finalObj = { ...updated, ...savedData };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(finalObj));
-        return finalObj;
-      }
-    } catch (err) {
-      console.error('Failed updating backend settings, kept in local state:', err);
+    const savedData = await fetchFromAPI<StoreSettings>('/settings', {
+      method: 'PUT',
+      body: JSON.stringify(updated),
+    });
+
+    if (savedData) {
+      const finalObj = { ...updated, ...savedData };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(finalObj));
+      return finalObj;
     }
 
     return updated;

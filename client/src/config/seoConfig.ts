@@ -2,13 +2,26 @@
  * Centralized SEO Configuration for M Store
  */
 
+const getSiteUrl = (): string => {
+  const envUrl = import.meta.env.VITE_SITE_URL;
+  if (envUrl && envUrl.trim() && !envUrl.includes('localhost') && !envUrl.includes('127.0.0.1')) {
+    return envUrl.trim().replace(/\/+$/, '');
+  }
+  if (typeof window !== 'undefined' && window.location.origin && !window.location.origin.includes('localhost') && !window.location.origin.includes('127.0.0.1')) {
+    return window.location.origin.replace(/\/+$/, '');
+  }
+  return 'https://m-store-six.vercel.app';
+};
+
+const resolvedSiteUrl = getSiteUrl();
+
 export const SEO_CONFIG = {
   siteName: 'M Store',
-  siteUrl: import.meta.env.VITE_SITE_URL || 'https://m-store-lilac.vercel.app',
+  siteUrl: resolvedSiteUrl,
   defaultTitle: 'M Store Kerala | New & Pre-Owned iPhones',
   defaultDescription:
     'Shop verified new and pre-owned iPhones, accessories and great-value Apple devices at M Store Kerala. Visit our showrooms in Kootanad, Kecheri, Mattom and Pattambi.',
-  defaultImage: `${import.meta.env.VITE_SITE_URL || 'https://m-store-lilac.vercel.app'}/mstore-logo.png`,
+  defaultImage: `${resolvedSiteUrl}/images/mstore-logo.jpg`,
   defaultLocale: 'en_IN',
   twitterHandle: '@mstorekerala',
   
@@ -88,8 +101,8 @@ export const SEO_CONFIG = {
   organization: {
     name: 'M Store Kerala',
     legalName: 'M Store Retail India Pvt Ltd',
-    url: import.meta.env.VITE_SITE_URL || 'https://m-store-lilac.vercel.app',
-    logo: `${import.meta.env.VITE_SITE_URL || 'https://m-store-lilac.vercel.app'}/mstore-logo.png`,
+    url: resolvedSiteUrl,
+    logo: `${resolvedSiteUrl}/images/mstore-logo.jpg`,
     telephone: '+91 98460 12341',
     contactPoint: {
       type: 'ContactPoint',

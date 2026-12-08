@@ -68,7 +68,7 @@ module.exports = async (req, res) => {
   const target = Array.isArray(slug) ? slug[0] : slug || (Array.isArray(id) ? id[0] : id) || '';
 
   // Dynamically resolve current host from request headers
-  const host = req.headers['x-forwarded-host'] || req.headers.host || 'm-store-lilac.vercel.app';
+  const host = req.headers['x-forwarded-host'] || req.headers.host || 'm-store-six.vercel.app';
   const proto = req.headers['x-forwarded-proto'] || (host.includes('localhost') ? 'http' : 'https');
   const siteUrl = (process.env.VITE_SITE_URL || `${proto}://${host}`).replace(/\/+$/, '');
   const defaultImage = `${siteUrl}/images/mstore-logo.jpg`;

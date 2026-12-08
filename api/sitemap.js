@@ -20,7 +20,7 @@ try {
 }
 
 module.exports = async (req, res) => {
-  const host = req.headers['x-forwarded-host'] || req.headers.host || 'm-store-lilac.vercel.app';
+  const host = req.headers['x-forwarded-host'] || req.headers.host || 'm-store-six.vercel.app';
   const proto = req.headers['x-forwarded-proto'] || (host.includes('localhost') ? 'http' : 'https');
   const siteUrl = (process.env.VITE_SITE_URL || `${proto}://${host}`).replace(/\/+$/, '');
 

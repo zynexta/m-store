@@ -5,7 +5,7 @@
  * using an unsigned upload preset without exposing API secrets.
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+import { getApiBaseUrl } from './apiClient';
 
 export async function uploadImageToCloudinary(file: File): Promise<string> {
   // 1. Primary: Upload via Express Backend API using server Cloudinary credentials (folder: 'mstore', format: 'webp')
@@ -14,8 +14,9 @@ export async function uploadImageToCloudinary(file: File): Promise<string> {
     formData.append('image', file);
 
     const token = typeof window !== 'undefined' ? localStorage.getItem('mstore_admin_auth_token') : null;
+    const apiBaseUrl = getApiBaseUrl();
 
-    const res = await fetch(`${API_BASE_URL}/upload`, {
+    const res = await fetch(`${apiBaseUrl}/upload`, {
       method: 'POST',
       headers: {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),

@@ -22,6 +22,7 @@ app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 // Production-Ready CORS Configuration
 const allowedOrigins = [
   process.env.CLIENT_URL,
+  'https://m-store-six.vercel.app',
   'https://m-store-lilac.vercel.app',
   'http://localhost:5173',
   'http://localhost:3000',

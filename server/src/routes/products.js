@@ -79,7 +79,7 @@ router.get('/og/:id', async (req, res) => {
     product = inMemoryProducts.find((p) => p.id === target || p.slug === target || slugify(p.name) === target);
   }
 
-  const host = req.headers['x-forwarded-host'] || req.headers.host || 'm-store-lilac.vercel.app';
+  const host = req.headers['x-forwarded-host'] || req.headers.host || 'm-store-six.vercel.app';
   const proto = req.headers['x-forwarded-proto'] || (host.includes('localhost') ? 'http' : 'https');
   const clientUrl = (process.env.CLIENT_URL || `${proto}://${host}`).replace(/\/+$/, '');
   const targetSlug = product ? (product.slug || slugify(product.name) || product.id) : target;
