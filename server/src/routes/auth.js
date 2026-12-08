@@ -3,21 +3,14 @@ const router = express.Router();
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
-const { protect, adminOnly } = require('../middleware/auth');
-const path = require('path');
-const dotenv = require('dotenv');
+const { protect, adminOnly, getJwtSecret } = require('../middleware/auth');
 
 const generateToken = (id, role) => {
-  return jwt.sign(
-    { id, role },
-    process.env.JWT_SECRET || 'mstore_super_secret_jwt_key_2026_production',
-    { expiresIn: '30d' }
-  );
+  return jwt.sign({ id, role }, getJwtSecret(), { expiresIn: '30d' });
 };
 
 // POST /api/auth/login - Admin Login Endpoint
 router.post('/login', async (req, res) => {
-  dotenv.config({ path: path.resolve(__dirname, '../../.env') });
   const { email, password } = req.body;
 
   if (!email || !password) {
@@ -26,8 +19,8 @@ router.post('/login', async (req, res) => {
 
   const normalizedEmail = String(email).trim().toLowerCase();
   const cleanPassword = String(password).trim();
-  const envAdminEmail = (process.env.ADMIN_EMAIL || 'admin@mstore.in').toLowerCase().trim();
-  const envAdminPassword = process.env.ADMIN_PASSWORD || 'mstore@123';
+  const envAdminEmail = (process.env.ADMIN_EMAIL || '').toLowerCase().trim();
+  const envAdminPassword = (process.env.ADMIN_PASSWORD || '').trim();
 
   try {
     // 1. Check MongoDB Admin User FIRST (allows admin to change credentials dynamically from Settings)
@@ -100,7 +93,6 @@ router.post('/login', async (req, res) => {
 // GET /api/auth/me - Current Admin Profile
 router.get('/me', protect, adminOnly, async (req, res) => {
   try {
-    dotenv.config({ path: path.resolve(__dirname, '../../.env') });
     let adminUser = null;
     if (req.user && req.user.id && req.user.id !== 'admin_env' && req.user.id !== 'admin_dev') {
       adminUser = await User.findById(req.user.id).select('-password');
@@ -109,7 +101,7 @@ router.get('/me', protect, adminOnly, async (req, res) => {
       adminUser = await User.findOne({ role: 'admin' }).select('-password');
     }
 
-    const email = adminUser ? adminUser.email : (process.env.ADMIN_EMAIL || 'admin@mstore.in');
+    const email = adminUser ? adminUser.email : (process.env.ADMIN_EMAIL || '');
     const name = adminUser ? adminUser.name : 'M Store Manager';
     const role = adminUser ? adminUser.role : 'admin';
 
@@ -126,15 +118,14 @@ router.get('/me', protect, adminOnly, async (req, res) => {
 
 // PUT /api/auth/credentials - Update Admin Login Email & Password from Store Settings
 router.put('/credentials', protect, adminOnly, async (req, res) => {
-  dotenv.config({ path: path.resolve(__dirname, '../../.env') });
   const { currentPassword, newEmail, newPassword } = req.body;
 
   if (!currentPassword) {
     return res.status(400).json({ message: 'Current password is required to save security changes' });
   }
 
-  const envAdminEmail = process.env.ADMIN_EMAIL ? process.env.ADMIN_EMAIL.trim().toLowerCase() : 'admin@mstore.in';
-  const envAdminPassword = process.env.ADMIN_PASSWORD ? process.env.ADMIN_PASSWORD.trim() : 'mstore@123';
+  const envAdminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+  const envAdminPassword = (process.env.ADMIN_PASSWORD || '').trim();
 
   try {
     // 1. Locate Admin User Document
@@ -145,16 +136,15 @@ router.put('/credentials', protect, adminOnly, async (req, res) => {
     if (!adminUser) {
       adminUser = await User.findOne({ role: 'admin' });
     }
-    if (!adminUser) {
+    if (!adminUser && envAdminEmail) {
       adminUser = await User.findOne({ email: envAdminEmail });
     }
 
-    // 2. Verify Current Password
+    // 2. Verify Current Password (never bypass an existing DB password with env fallback)
     let isPasswordValid = false;
     if (adminUser && adminUser.password) {
       isPasswordValid = await bcrypt.compare(String(currentPassword).trim(), adminUser.password);
-    }
-    if (!isPasswordValid && String(currentPassword).trim() === envAdminPassword) {
+    } else if (!adminUser && envAdminPassword && String(currentPassword).trim() === envAdminPassword) {
       isPasswordValid = true;
     }
 
@@ -162,8 +152,11 @@ router.put('/credentials', protect, adminOnly, async (req, res) => {
       return res.status(400).json({ message: 'Current password is incorrect. Please re-enter your existing password.' });
     }
 
-    // 3. If no User record exists yet, create one
+    // 3. If no User record exists yet, create one using env bootstrap email/password
     if (!adminUser) {
+      if (!envAdminEmail || !envAdminPassword) {
+        return res.status(500).json({ message: 'Admin bootstrap environment variables are not configured' });
+      }
       const salt = await bcrypt.genSalt(10);
       const initialHashed = await bcrypt.hash(envAdminPassword, salt);
       adminUser = new User({
@@ -211,7 +204,7 @@ router.put('/credentials', protect, adminOnly, async (req, res) => {
     });
   } catch (err) {
     console.error('Update credentials error:', err);
-    return res.status(500).json({ message: 'Failed to update admin credentials: ' + err.message });
+    return res.status(500).json({ message: 'Failed to update admin credentials' });
   }
 });
 

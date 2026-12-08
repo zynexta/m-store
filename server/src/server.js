@@ -16,6 +16,9 @@ connectDB();
 
 const app = express();
 
+// Trust Vercel / reverse proxy headers for accurate rate-limiting IP resolution
+app.set('trust proxy', 1);
+
 // Security Headers
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 
@@ -87,6 +90,9 @@ app.use('/api/auth/login', authLimiter);
 
 // Database connection middleware for Serverless (Vercel) & traditional servers
 app.use(async (req, res, next) => {
+  if (req.path === '/api/health') {
+    return next();
+  }
   try {
     await connectDB();
   } catch (err) {

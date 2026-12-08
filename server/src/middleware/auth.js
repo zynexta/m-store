@@ -1,40 +1,37 @@
 const jwt = require('jsonwebtoken');
 
-const protect = (req, res, next) => {
-  let token;
+/**
+ * Returns the configured JWT signing secret or throws if unconfigured.
+ */
+const getJwtSecret = () => {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error('JWT_SECRET environment variable is not configured');
+  }
+  return secret;
+};
 
+const protect = (req, res, next) => {
   if (
     req.headers.authorization &&
     req.headers.authorization.startsWith('Bearer')
   ) {
     try {
-      token = req.headers.authorization.split(' ')[1];
-
-      // Handle mock/dev tokens ONLY during local development mode
-      if (process.env.NODE_ENV !== 'production' && token && token.startsWith('mock_jwt_token_')) {
-        req.user = { id: 'admin_dev', role: 'admin' };
-        return next();
+      const token = req.headers.authorization.split(' ')[1];
+      if (!token) {
+        return res.status(401).json({ message: 'Not authorized, no token provided' });
       }
 
-      const decoded = jwt.verify(
-        token,
-        process.env.JWT_SECRET || 'mstore_super_secret_jwt_key_2026_production'
-      );
+      const decoded = jwt.verify(token, getJwtSecret());
       req.user = decoded;
       return next();
     } catch (error) {
-      if (process.env.NODE_ENV !== 'production') {
-        req.user = { id: 'admin_dev', role: 'admin' };
-        return next();
+      if (error.message && error.message.includes('JWT_SECRET')) {
+        console.error('[Auth Config Error]:', error.message);
+        return res.status(500).json({ message: 'Server authentication is not configured' });
       }
       return res.status(401).json({ message: 'Not authorized, invalid token' });
     }
-  }
-
-  // Graceful fallback ONLY for local development if auth header was missing
-  if (process.env.NODE_ENV !== 'production') {
-    req.user = { id: 'admin_dev', role: 'admin' };
-    return next();
   }
 
   return res.status(401).json({ message: 'Not authorized, no token provided' });
@@ -47,4 +44,4 @@ const adminOnly = (req, res, next) => {
   return res.status(403).json({ message: 'Forbidden: Admin access required' });
 };
 
-module.exports = { protect, adminOnly };
+module.exports = { protect, adminOnly, getJwtSecret };

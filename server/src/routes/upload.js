@@ -4,16 +4,20 @@ const multer = require('multer');
 const cloudinary = require('cloudinary').v2;
 const { protect, adminOnly } = require('../middleware/auth');
 
-const path = require('path');
-const dotenv = require('dotenv');
+function isCloudinaryConfigured() {
+  return Boolean(
+    process.env.CLOUDINARY_CLOUD_NAME &&
+    process.env.CLOUDINARY_API_KEY &&
+    process.env.CLOUDINARY_API_SECRET
+  );
+}
 
-// Dynamically configure Cloudinary on-the-fly to always use the latest .env credentials
+// Configure Cloudinary using environment variables
 function getCloudinary() {
-  dotenv.config({ path: path.resolve(__dirname, '../../.env') });
   cloudinary.config({
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME || 'demo_mstore',
-    api_key: process.env.CLOUDINARY_API_KEY || '123456789012345',
-    api_secret: process.env.CLOUDINARY_API_SECRET || 'abcdefghijklmnopqrstuvwxyz12',
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
   });
   return cloudinary;
 }
@@ -53,8 +57,8 @@ router.post('/', protect, adminOnly, (req, res, next) => {
       }
 
       // Check if Cloudinary credentials are configured
-      const cloud = getCloudinary();
-      if (process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_CLOUD_NAME !== 'demo_mstore') {
+      if (isCloudinaryConfigured()) {
+        const cloud = getCloudinary();
         const b64 = Buffer.from(req.file.buffer).toString('base64');
         const dataURI = `data:${req.file.mimetype};base64,${b64}`;
 
@@ -69,11 +73,8 @@ router.post('/', protect, adminOnly, (req, res, next) => {
         });
       }
 
-      // Fallback response for dev mode
-      const mockUrl = `/images/products/${Date.now()}-${req.file.originalname}`;
-      return res.json({
-        url: mockUrl,
-        message: 'Image upload successful (Configure Cloudinary credentials in server/.env for live cloud storage)',
+      return res.status(503).json({
+        message: 'Cloudinary storage is not configured in server environment variables',
       });
     } catch (error) {
       console.error('[Cloudinary Upload Error]:', error.message);
@@ -90,12 +91,12 @@ router.delete('/', protect, adminOnly, async (req, res) => {
   }
 
   try {
-    if (process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_CLOUD_NAME !== 'demo_mstore') {
+    if (isCloudinaryConfigured()) {
       const cloud = getCloudinary();
-      const result = await cloud.uploader.destroy(public_id);
+      const result = await cloud.uploader.destroy(String(public_id));
       return res.json({ message: 'Image deleted from Cloudinary', result });
     }
-    return res.json({ message: 'Mock image deleted successfully' });
+    return res.status(503).json({ message: 'Cloudinary storage is not configured' });
   } catch (err) {
     console.error('[Cloudinary Delete Error]:', err.message);
     return res.status(500).json({ message: 'Image deletion failed' });

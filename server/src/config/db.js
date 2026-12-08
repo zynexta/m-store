@@ -1,11 +1,14 @@
 const mongoose = require('mongoose');
 const dns = require('dns');
+const path = require('path');
 
-// Use reliable public DNS (Google & Cloudflare) to prevent local ISP/Wi-Fi DNS SRV query failures
-try {
-  dns.setServers(['8.8.8.8', '8.8.4.4', '1.1.1.1']);
-} catch (dnsErr) {
-  console.warn('[DNS Warning] Could not configure custom DNS servers:', dnsErr.message);
+// Use reliable public DNS locally to prevent local ISP/Wi-Fi DNS SRV query failures
+if (!process.env.VERCEL) {
+  try {
+    dns.setServers(['8.8.8.8', '8.8.4.4', '1.1.1.1']);
+  } catch (dnsErr) {
+    console.warn('[DNS Warning] Could not configure custom DNS servers:', dnsErr.message);
+  }
 }
 
 // Global caching for Serverless environments (Vercel / AWS Lambda)
@@ -21,10 +24,17 @@ const connectDB = async () => {
     return cached.conn;
   }
 
+  if (!process.env.MONGO_URI) {
+    require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
+  }
+
+  const mongoUri = process.env.MONGO_URI;
+  if (!mongoUri) {
+    console.error('[MongoDB Error] MONGO_URI environment variable is not configured.');
+    return null;
+  }
+
   if (!cached.promise) {
-    const mongoUri =
-      process.env.MONGO_URI ||
-      'mongodb+srv://mstore_user:DRzh2%255q%40fs_b_S@cluster0.ysnwuzy.mongodb.net/mstore_db?retryWrites=true&w=majority';
 
     // Register event listeners once
     if (mongoose.connection.listenerCount('error') === 0) {

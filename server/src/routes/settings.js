@@ -1,11 +1,12 @@
 const express = require('express');
 const router = express.Router();
 const Settings = require('../models/Settings');
+const { protect, adminOnly } = require('../middleware/auth');
 
 // GET store contact settings
 router.get('/', async (req, res) => {
   try {
-    let settings = await Settings.findOne();
+    let settings = await Settings.findOne().lean();
     if (!settings) {
       settings = await Settings.create({
         whatsappNumber: '',
@@ -30,8 +31,8 @@ router.get('/', async (req, res) => {
   }
 });
 
-// UPDATE store contact settings
-router.put('/', async (req, res) => {
+// UPDATE store contact settings (Admin Only)
+router.put('/', protect, adminOnly, async (req, res) => {
   try {
     const { whatsappNumber, phone, email, address, workingHours, instagram } = req.body;
     let settings = await Settings.findOne();
@@ -40,12 +41,12 @@ router.put('/', async (req, res) => {
       settings = new Settings({});
     }
 
-    if (whatsappNumber !== undefined) settings.whatsappNumber = whatsappNumber;
-    if (phone !== undefined) settings.phone = phone;
-    if (email !== undefined) settings.email = email;
-    if (address !== undefined) settings.address = address;
-    if (workingHours !== undefined) settings.workingHours = workingHours;
-    if (instagram !== undefined) settings.instagram = instagram;
+    if (whatsappNumber !== undefined) settings.whatsappNumber = String(whatsappNumber).trim();
+    if (phone !== undefined) settings.phone = String(phone).trim();
+    if (email !== undefined) settings.email = String(email).trim();
+    if (address !== undefined) settings.address = String(address).trim();
+    if (workingHours !== undefined) settings.workingHours = String(workingHours).trim();
+    if (instagram !== undefined) settings.instagram = String(instagram).trim();
 
     await settings.save();
     res.json(settings);

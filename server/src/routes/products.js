@@ -34,7 +34,7 @@ router.get('/', async (req, res) => {
   try {
     await connectDB();
     const filter = {};
-    if (category) filter.category = category;
+    if (category) filter.category = String(category);
     if (available !== undefined) {
       filter.available = available === 'true';
     }
